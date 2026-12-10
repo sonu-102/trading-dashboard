@@ -2,107 +2,173 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mera Trading Dashboard</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    
+    body { background-color: #0f172a; color: #e2e8f0; padding: 20px; }
+    
+    h1 { color: #38bdf8; margin-bottom: 20px; text-align: center; font-size: 24px; }
+    h2 { color: #94a3b8; margin-bottom: 10px; font-size: 16px; }
+
+    .card { background-color: #1e293b; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+    
+    /* Mobile Friendly Layout (Grid) */
+    .grid-container { display: grid; grid-template-columns: 1fr; gap: 15px; }
+    @media (min-width: 600px) {
+      .grid-container { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 32px; }
     }
 
-    body {
-      background-color: #0f172a;
-      color: #e2e8f0;
-      padding: 30px;
+    select {
+      width: 100%; padding: 10px; border-radius: 8px; background: #0f172a; color: white;
+      border: 1px solid #334155; margin-bottom: 15px; font-size: 16px;
     }
 
-    h1 {
-      color: #38bdf8;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    h2 {
-      color: #94a3b8;
-      margin-top: 10px;
-      margin-bottom: 10px;
-      font-size: 18px;
-    }
-
-    .card {
-      background-color: #1e293b;
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-    }
-
-    #price {
-      font-size: 28px;
-      font-weight: bold;
-      color: #38bdf8;
-    }
-
-    #balance {
-      font-size: 28px;
-      font-weight: bold;
-      color: #facc15;
-    }
+    #price { font-size: 32px; font-weight: bold; color: #38bdf8; }
+    #balance { font-size: 32px; font-weight: bold; color: #facc15; }
 
     button {
-      padding: 12px 30px;
-      font-size: 16px;
-      font-weight: bold;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-right: 10px;
+      padding: 12px 20px; font-size: 16px; font-weight: bold; border: none;
+      border-radius: 8px; cursor: pointer; width: 100%; margin-bottom: 10px;
     }
-
-    #buyBtn { background-color: #22c55e; color: white; }
-    #buyBtn:hover { background-color: #16a34a; }
-    #sellBtn { background-color: #ef4444; color: white; }
-    #sellBtn:hover { background-color: #dc2626; }
-    #resetBtn { background-color: #64748b; color: white; font-size: 12px; padding: 8px 15px; margin-top: 15px; }
     
-    .chart-container {
-      margin-top: 20px;
-      border-radius: 10px;
-      overflow: hidden;
-    }
+    .btn-buy { background-color: #22c55e; color: white; }
+    .btn-buy:hover { background-color: #16a34a; }
+    .btn-sell { background-color: #ef4444; color: white; }
+    .btn-sell:hover { background-color: #dc2626; }
+    
+    #resetBtn { background-color: #64748b; color: white; font-size: 14px; padding: 10px; }
+
+    .chart-container { height: 400px; border-radius: 10px; overflow: hidden; margin-top: 15px; }
+
+    /* Trade History Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; }
+    .buy-text { color: #22c55e; font-weight: bold; }
+    .sell-text { color: #ef4444; font-weight: bold; }
   </style>
 </head>
 <body>
   <h1>Mera Trading Dashboard</h1>
 
-  <div class="card">
-    <h2>Live Bitcoin Price (BTC/USDT)</h2>
-    <p id="price">Loading...</p>
+  <div class="grid-container">
+    <!-- Left Column: Trading Panel -->
+    <div>
+      <div class="card">
+        <h2>Market Price</h2>
+        <select id="coinSelect">
+          <option value="BTCUSDT">Bitcoin (BTC)</option>
+          <option value="ETHUSDT">Ethereum (ETH)</option>
+          <option value="SOLUSDT">Solana (SOL)</option>
+          <option value="DOGEUSDT">Dogecoin (DOGE)</option>
+        </select>
+        <p id="price">Loading...</p>
+      </div>
+
+      <div class="card">
+        <h2>Mera Virtual Balance</h2>
+        <p id="balance">$100,000.00</p>
+        <button id="resetBtn" style="margin-top: 15px;">Reset Balance</button>
+      </div>
+
+      <div class="card">
+        <h2>Trade</h2>
+        <button id="buyBtn" class="btn-buy">Buy</button>
+        <button id="sellBtn" class="btn-sell">Sell</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Chart & History -->
+    <div>
+      <div class="card chart-container">
+        <div class="tradingview-widget-container" style="height:100%;">
+          <div id="tradingview_chart"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Trade History</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Coin</th>
+              <th>Action</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <!-- History yahan aayegi -->
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
-  <div class="card">
-    <button id="buyBtn">Buy 1 BTC</button>
-    <button id="sellBtn">Sell 1 BTC</button>
-  </div>
+  <script>
+    // --- 1. Variables & Storage ---
+    let balance = parseFloat(localStorage.getItem("myBalance")) || 100000;
+    let history = JSON.parse(localStorage.getItem("tradeHistory")) || [];
+    let currentCoin = "BTCUSDT";
+    let currentPrice = 0;
+    let chartWidget = null; // Chart ko control karne ke liye
 
-  <div class="card">
-    <h2>Mera Virtual Balance</h2>
-    <p id="balance">$100,000.00</p>
-    <button id="resetBtn">Reset Balance</button>
-  </div>
+    // --- 2. Elements ---
+    const priceEl = document.getElementById("price");
+    const balanceEl = document.getElementById("balance");
+    const coinSelect = document.getElementById("coinSelect");
+    const historyBody = document.getElementById("historyBody");
 
-  <!-- TradingView Chart Widget -->
-  <div class="card chart-container">
-    <h2>Live Chart</h2>
-    <!-- TradingView Widget BEGIN -->
-    <div class="tradingview-widget-container" style="height:400px;">
-      <div id="tradingview_12345"></div>
-      <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-      <script type="text/javascript">
-      new TradingView.widget({
+    // --- 3. Functions ---
+    function updateBalanceUI() {
+      balanceEl.textContent = "$" + balance.toFixed(2);
+      localStorage.setItem("myBalance", balance);
+    }
+
+    function updateHistoryUI() {
+      historyBody.innerHTML = ""; // Clear purani history
+      if (history.length === 0) {
+        historyBody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>No trades yet</td></tr>";
+        return;
+      }
+      // Latest trade sabse upar dikhane ke liye reverse loop
+      for (let i = history.length - 1; i >= 0; i--) {
+        let trade = history[i];
+        let actionClass = trade.action === "BUY" ? "buy-text" : "sell-text";
+        let row = `<tr>
+          <td>${trade.coin}</td>
+          <td class="${actionClass}">${trade.action}</td>
+          <td>$${trade.price.toFixed(2)}</td>
+        </tr>`;
+        historyBody.innerHTML += row;
+      }
+    }
+
+    // --- 4. API & Chart Loading ---
+    async function fetchPrice() {
+      try {
+        let response = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${currentCoin}`);
+        let data = await response.json();
+        currentPrice = parseFloat(data.price);
+        priceEl.textContent = "$" + currentPrice.toFixed(2);
+        priceEl.style.color = "#38bdf8";
+      } catch (error) {
+        priceEl.textContent = "Error!";
+        priceEl.style.color = "#ef4444";
+      }
+    }
+
+    function loadChart() {
+      if (chartWidget) {
+        document.getElementById("tradingview_chart").innerHTML = ""; // Purana chart hatao
+      }
+      chartWidget = new TradingView.widget({
         "width": "100%",
-        "height": 400,
-        "symbol": "BINANCE:BTCUSDT",
+        "height": "100%",
+        "symbol": "BINANCE:" + currentCoin,
         "interval": "1",
         "timezone": "Etc/UTC",
         "theme": "dark",
@@ -110,87 +176,62 @@
         "locale": "en",
         "toolbar_bg": "#f1f3f6",
         "enable_publishing": false,
-        "hide_side_toolbar": false,
-        "allow_symbol_change": true,
-        "container_id": "tradingview_12345"
+        "hide_side_toolbar": true, // Mobile pe space bachane ke liye
+        "allow_symbol_change": false,
+        "container_id": "tradingview_chart"
       });
-      </script>
-    </div>
-    <!-- TradingView Widget END -->
-  </div>
-
-  <!-- JavaScript Logic -->
-  <script>
-    // LocalStorage se balance laao, agar nahi hai toh 100000 set karo
-    let balance = parseFloat(localStorage.getItem("myBalance")) || 100000;
-    let currentPrice = 0;
-
-    const priceEl = document.getElementById("price");
-    const balanceEl = document.getElementById("balance");
-    const buyBtn = document.getElementById("buyBtn");
-    const sellBtn = document.getElementById("sellBtn");
-    const resetBtn = document.getElementById("resetBtn");
-
-    // Balance screen pe update karo
-    function updateBalanceUI() {
-      balanceEl.textContent = "$" + balance.toFixed(2);
-      localStorage.setItem("myBalance", balance); // Save to browser memory
     }
 
-    // Page load hote hi balance dikhao
-    updateBalanceUI();
+    // --- 5. Event Listeners ---
+    coinSelect.addEventListener("change", function() {
+      currentCoin = this.value;
+      fetchPrice();
+      loadChart();
+    });
 
-    // API se price fetch karo
-    async function fetchPrice() {
-      try {
-        let response = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT");
-        let data = await response.json();
-        currentPrice = parseFloat(data.price);
-        
-        // Agar price error nahi hai, toh screen pe dikhao
-        if (priceEl.textContent.includes("✅") === false && priceEl.textContent.includes("❌") === false) {
-            priceEl.textContent = "$" + currentPrice.toFixed(2);
-            priceEl.style.color = "#38bdf8";
-        }
-      } catch (error) {
-        console.log("Error fetching price");
-      }
-    }
-
-    fetchPrice();
-    setInterval(fetchPrice, 5000); // Har 5 sec baad update
-
-    // Buy Button
     buyBtn.addEventListener("click", function () {
       if (currentPrice === 0) return alert("Wait for price to load!");
-      
       if (balance >= currentPrice) {
-        balance = balance - currentPrice;
+        balance -= currentPrice;
         updateBalanceUI();
-        priceEl.textContent = "✅ Bought 1 BTC at $" + currentPrice.toFixed(2);
-        priceEl.style.color = "#22c55e";
+        
+        // History add karo
+        history.push({ coin: currentCoin, action: "BUY", price: currentPrice });
+        localStorage.setItem("tradeHistory", JSON.stringify(history));
+        updateHistoryUI();
       } else {
-        priceEl.textContent = "❌ Not enough balance!";
-        priceEl.style.color = "#ef4444";
+        alert("Not enough balance!");
       }
     });
 
-    // Sell Button
     sellBtn.addEventListener("click", function () {
       if (currentPrice === 0) return alert("Wait for price to load!");
       
-      balance = balance + currentPrice;
+      balance += currentPrice;
       updateBalanceUI();
-      priceEl.textContent = "✅ Sold 1 BTC at $" + currentPrice.toFixed(2);
-      priceEl.style.color = "#ef4444";
+      
+      // History add karo
+      history.push({ coin: currentCoin, action: "SELL", price: currentPrice });
+      localStorage.setItem("tradeHistory", JSON.stringify(history));
+      updateHistoryUI();
     });
 
-    // Reset Button (Agar balance khatam ho jaye toh wapas $100,000 ke liye)
     resetBtn.addEventListener("click", function() {
-      balance = 100000;
-      updateBalanceUI();
-      alert("Balance reset to $100,000!");
+      if(confirm("Kya aap sach mein balance reset karna chahte hain? Saari history mit jayegi.")) {
+        balance = 100000;
+        history = [];
+        updateBalanceUI();
+        localStorage.setItem("tradeHistory", JSON.stringify(history));
+        updateHistoryUI();
+      }
     });
+
+    // --- 6. Initial Load ---
+    updateBalanceUI();
+    updateHistoryUI();
+    fetchPrice();
+    loadChart();
+    setInterval(fetchPrice, 5000); // Har 5 sec price update
 
   </script>
 </body>
