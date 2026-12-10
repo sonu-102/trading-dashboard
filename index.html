@@ -6,40 +6,47 @@
   <title>Mera Trading Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { background-color: #0f172a; color: #e2e8f0; padding: 20px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0b1120; color: #e2e8f0; padding: 20px; }
     h1 { color: #38bdf8; margin-bottom: 20px; text-align: center; font-size: 24px; }
-    h2 { color: #94a3b8; margin-bottom: 10px; font-size: 16px; }
-    .card { background-color: #1e293b; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-    .grid-container { display: grid; grid-template-columns: 1fr; gap: 15px; }
-    @media (min-width: 600px) { .grid-container { grid-template-columns: 1fr 1fr; } h1 { font-size: 32px; } }
-    select { width: 100%; padding: 10px; border-radius: 8px; background: #0f172a; color: white; border: 1px solid #334155; margin-bottom: 15px; font-size: 16px; }
-    #price { font-size: 32px; font-weight: bold; color: #38bdf8; }
-    #balance { font-size: 32px; font-weight: bold; color: #facc15; }
-    button { padding: 12px 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-bottom: 10px; }
-    .btn-buy { background-color: #22c55e; color: white; }
-    .btn-buy:hover { background-color: #16a34a; }
-    .btn-sell { background-color: #ef4444; color: white; }
-    .btn-sell:hover { background-color: #dc2626; }
-    #logoutBtn { background-color: #64748b; color: white; font-size: 14px; padding: 10px; }
-    .chart-container { height: 400px; border-radius: 10px; overflow: hidden; margin-top: 15px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; }
-    .buy-text { color: #22c55e; font-weight: bold; }
-    .sell-text { color: #ef4444; font-weight: bold; }
-    .user-info { text-align: right; font-size: 14px; color: #94a3b8; margin-bottom: 10px; }
+    h2 { color: #94a3b8; margin-bottom: 12px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
     
-    /* Naya CSS Portfolio ke liye */
-    .portfolio-item { display: flex; justify-content: space-between; margin-bottom: 8px; padding: 10px; background: #0f172a; border-radius: 5px; }
-    .profit { color: #22c55e; }
-    .loss { color: #ef4444; }
+    .card { background-color: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .grid-container { display: grid; grid-template-columns: 1fr; gap: 15px; }
+    @media (min-width: 768px) { .grid-container { grid-template-columns: 1fr 1.2fr; } h1 { font-size: 32px; } }
+    
+    select, input { width: 100%; padding: 12px; border-radius: 8px; background: #0b1120; color: white; border: 1px solid #334155; margin-bottom: 12px; font-size: 16px; outline: none; }
+    select:focus, input:focus { border-color: #38bdf8; }
+    
+    #price { font-size: 36px; font-weight: bold; color: #38bdf8; margin-top: 10px; }
+    #balance { font-size: 36px; font-weight: bold; color: #facc15; margin-top: 10px; }
+    
+    button { padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-bottom: 10px; transition: 0.2s; }
+    .btn-buy { background-color: #22c55e; color: white; }
+    .btn-buy:hover { background-color: #16a34a; transform: translateY(-2px); }
+    .btn-sell { background-color: #ef4444; color: white; }
+    .btn-sell:hover { background-color: #dc2626; transform: translateY(-2px); }
+    #logoutBtn { background-color: #475569; color: white; font-size: 12px; padding: 8px 15px; width: auto; margin: 0; }
+    #logoutBtn:hover { background-color: #334155; }
+    
+    .chart-container { height: 450px; padding: 0; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; }
+    
+    .user-info { display: flex; justify-content: flex-end; align-items: center; gap: 15px; font-size: 14px; color: #94a3b8; margin-bottom: 15px; }
+    
+    /* Portfolio Styles */
+    .portfolio-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 12px; background: #0b1120; border-radius: 8px; border-left: 4px solid #38bdf8; }
+    .profit { color: #22c55e; font-weight: bold; }
+    .loss { color: #ef4444; font-weight: bold; }
+    .total-value { margin-top: 15px; padding-top: 15px; border-top: 1px dashed #334155; display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: #38bdf8; }
   </style>
 </head>
 <body>
   <div class="user-info">
-    Logged in as: <span id="userEmail" style="color: #38bdf8;">Loading...</span>
-    <button id="logoutBtn" style="width: auto; padding: 5px 15px; margin-top: 5px; font-size: 12px;">Logout</button>
+    <span>User: <b id="userEmail" style="color: #38bdf8;">Loading...</b></span>
+    <button id="logoutBtn">Logout</button>
   </div>
 
   <h1>Mera Trading Dashboard</h1>
@@ -63,17 +70,21 @@
       </div>
 
       <div class="card">
-        <h2>Trade</h2>
-        <button id="buyBtn" class="btn-buy">Buy 1 Coin</button>
-        <button id="sellBtn" class="btn-sell">Sell 1 Coin</button>
+        <h2>Trade Execution</h2>
+        <input type="number" id="qtyInput" placeholder="Quantity (e.g. 0.5)" value="1" step="0.01" min="0.01">
+        <button id="buyBtn" class="btn-buy">Buy Coin</button>
+        <button id="sellBtn" class="btn-sell">Sell Coin</button>
       </div>
     </div>
 
     <div>
-      <!-- NAYA CARD: Portfolio -->
       <div class="card">
-        <h2>Mera Portfolio (Holdings)</h2>
+        <h2>Mera Portfolio</h2>
         <div id="portfolioBody">No holdings yet.</div>
+        <div class="total-value" id="totalPortfolioValue" style="display: none;">
+          <span>Total Value:</span>
+          <span id="totalValText">$0.00</span>
+        </div>
       </div>
 
       <div class="card chart-container">
@@ -84,10 +95,10 @@
       </div>
 
       <div class="card">
-        <h2>Trade History</h2>
+        <h2>Recent Trades</h2>
         <table>
           <thead>
-            <tr><th>Coin</th><th>Action</th><th>Price</th></tr>
+            <tr><th>Coin</th><th>Type</th><th>Qty</th><th>Price</th></tr>
           </thead>
           <tbody id="historyBody"></tbody>
         </table>
@@ -96,28 +107,29 @@
   </div>
 
   <script>
-    // 1. Supabase Details (Apni keys yahan daalo)
+    // ⚠️ YAHAN APNI KEYS DAALO
     const SUPABASE_URL = "https://bqhageyxenlnqjyozofg.supabase.co"; 
     const SUPABASE_KEY = "sb_publishable_szhhN2Tgq3A7QhIgxWeGZQ_fEEa-ut2";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 2. Variables
     let currentUser = null;
     let balance = 0;
-    let holdings = {}; // Naya object jo coins track karega
+    let holdings = {}; 
+    let avgPrices = {}; // Naya object average buy price track karne ke liye
     let currentCoin = "BTCUSDT";
     let currentPrice = 0;
     let chartWidget = null;
 
-    // 3. Elements
     const priceEl = document.getElementById("price");
     const balanceEl = document.getElementById("balance");
     const coinSelect = document.getElementById("coinSelect");
     const historyBody = document.getElementById("historyBody");
     const userEmailEl = document.getElementById("userEmail");
     const portfolioBody = document.getElementById("portfolioBody");
+    const qtyInput = document.getElementById("qtyInput");
+    const totalPortfolioValue = document.getElementById("totalPortfolioValue");
+    const totalValText = document.getElementById("totalValText");
 
-    // 4. Functions
     async function checkUser() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
@@ -133,65 +145,80 @@
     async function loadUserData() {
       let { data, error } = await supabaseClient
         .from('profiles')
-        .select('balance, holdings')
+        .select('balance, holdings, avg_prices')
         .eq('id', currentUser.id)
         .single();
 
       if (data) {
         balance = parseFloat(data.balance);
-        holdings = data.holdings || {}; // Agar holdings null ho toh khali object
+        holdings = data.holdings || {};
+        avgPrices = data.avg_prices || {};
       } else if (error && error.code === 'PGRST116') {
         balance = 100000;
         holdings = {};
-        await supabaseClient.from('profiles').insert([{ id: currentUser.id, balance: balance, holdings: holdings }]);
+        avgPrices = {};
+        await supabaseClient.from('profiles').insert([{ 
+            id: currentUser.id, balance: balance, holdings: holdings, avg_prices: avgPrices 
+        }]);
       }
       updateUI();
     }
 
     async function updateUI() {
       balanceEl.textContent = "$" + balance.toFixed(2);
-      renderPortfolio();
-      // Har coin ka live price laakar profit calculate karna
       await calculatePortfolioValue(); 
     }
 
-    // Naya function: Portfolio ko calculate aur display karne ke liye
     async function calculatePortfolioValue() {
       let totalValue = 0;
       portfolioBody.innerHTML = ""; 
       
       let keys = Object.keys(holdings);
       if (keys.length === 0) {
-        portfolioBody.innerHTML = "No holdings yet.";
+        portfolioBody.innerHTML = "<p style='color:#94a3b8; text-align:center;'>No holdings yet. Buy something!</p>";
+        totalPortfolioValue.style.display = "none";
         return;
       }
 
+      totalPortfolioValue.style.display = "flex";
+
       for (let coin of keys) {
         let qty = holdings[coin];
-        if (qty <= 0) continue;
+        if (qty <= 0.00001) continue; // Dust cleanup
 
-        // Har coin ka current price fetch karo
         try {
           let res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${coin}`);
           let d = await res.json();
           let livePrice = parseFloat(d.price);
+          
           let currentValue = qty * livePrice;
           totalValue += currentValue;
 
+          // Profit/Loss Calculation
+          let avgPrice = avgPrices[coin] || 0;
+          let invested = qty * avgPrice;
+          let pl = currentValue - invested;
+          let plPercent = avgPrice > 0 ? (pl / invested) * 100 : 0;
+          
+          let plClass = pl >= 0 ? "profit" : "loss";
+          let plSign = pl >= 0 ? "+" : "";
+
           portfolioBody.innerHTML += `
             <div class="portfolio-item">
-              <span>${coin.replace("USDT", "")}: <b>${qty}</b></span>
-              <span>Value: $${currentValue.toFixed(2)}</span>
+              <div>
+                <b>${coin.replace("USDT", "")}</b><br>
+                <span style="font-size:12px; color:#94a3b8;">${qty.toFixed(3)} coins @ $${avgPrice.toFixed(2)}</span>
+              </div>
+              <div style="text-align:right;">
+                <b>$${currentValue.toFixed(2)}</b><br>
+                <span class="${plClass}" style="font-size:12px;">${plSign}$${pl.toFixed(2)} (${plSign}${plPercent.toFixed(1)}%)</span>
+              </div>
             </div>
           `;
         } catch(e) { console.log(e); }
       }
       
-      portfolioBody.innerHTML += `<hr style="border-color:#334155; margin: 10px 0;">
-        <div style="display:flex; justify-content:space-between; font-weight:bold; color:#38bdf8;">
-          <span>Total Portfolio Value:</span>
-          <span>$${totalValue.toFixed(2)}</span>
-        </div>`;
+      totalValText.textContent = `$${totalValue.toFixed(2)}`;
     }
 
     async function loadTradeHistory() {
@@ -200,19 +227,20 @@
         .select('*')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(5); // Sirf 5 latest
 
       historyBody.innerHTML = "";
       if (!data || data.length === 0) {
-        historyBody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>No trades yet</td></tr>";
+        historyBody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>No trades yet</td></tr>";
         return;
       }
 
       data.forEach(trade => {
-        let actionClass = trade.action === "BUY" ? "buy-text" : "sell-text";
+        let actionClass = trade.action === "BUY" ? "profit" : "loss";
         historyBody.innerHTML += `<tr>
           <td>${trade.coin.replace("USDT", "")}</td>
           <td class="${actionClass}">${trade.action}</td>
+          <td>${trade.qty}</td>
           <td>$${parseFloat(trade.price).toFixed(2)}</td>
         </tr>`;
       });
@@ -221,26 +249,24 @@
     async function saveUserData() {
       await supabaseClient
         .from('profiles')
-        .update({ balance: balance, holdings: holdings })
+        .update({ balance: balance, holdings: holdings, avg_prices: avgPrices })
         .eq('id', currentUser.id);
       updateUI();
     }
 
-    async function addTradeToDB(coin, action, price) {
+    async function addTradeToDB(coin, action, qty, price) {
       await supabaseClient
         .from('trades')
-        .insert([{ user_id: currentUser.id, coin: coin, action: action, price: price }]);
+        .insert([{ user_id: currentUser.id, coin: coin, action: action, qty: qty, price: price }]);
       loadTradeHistory();
     }
 
-    // 5. API & Chart
     async function fetchPrice() {
       try {
         let response = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${currentCoin}`);
         let data = await response.json();
         currentPrice = parseFloat(data.price);
         priceEl.textContent = "$" + currentPrice.toFixed(2);
-        priceEl.style.color = "#38bdf8";
       } catch (error) {
         priceEl.textContent = "Error!";
       }
@@ -250,14 +276,13 @@
       if (chartWidget) document.getElementById("tradingview_chart").innerHTML = "";
       chartWidget = new TradingView.widget({
         "width": "100%", "height": "100%", "symbol": "BINANCE:" + currentCoin,
-        "interval": "1", "timezone": "Etc/UTC", "theme": "dark", "style": "1",
+        "interval": "15", "timezone": "Etc/UTC", "theme": "dark", "style": "1",
         "locale": "en", "toolbar_bg": "#f1f3f6", "enable_publishing": false,
         "hide_side_toolbar": true, "allow_symbol_change": false,
         "container_id": "tradingview_chart"
       });
     }
 
-    // 6. Event Listeners
     coinSelect.addEventListener("change", function() {
       currentCoin = this.value;
       fetchPrice();
@@ -265,34 +290,46 @@
     });
 
     document.getElementById("buyBtn").addEventListener("click", async function () {
+      let qty = parseFloat(qtyInput.value);
+      if (isNaN(qty) || qty <= 0) return alert("Enter a valid quantity!");
       if (currentPrice === 0) return alert("Wait for price to load!");
-      if (balance >= currentPrice) {
-        balance -= currentPrice;
+
+      let cost = qty * currentPrice;
+      if (balance >= cost) {
+        balance -= cost;
         
-        // Holdings update karo
-        if (!holdings[currentCoin]) holdings[currentCoin] = 0;
-        holdings[currentCoin] += 1; // 1 coin kharida
+        // Holdings & Avg Price Logic
+        let oldQty = holdings[currentCoin] || 0;
+        let oldAvg = avgPrices[currentCoin] || 0;
+        
+        let newQty = oldQty + qty;
+        let newAvg = ((oldQty * oldAvg) + (qty * currentPrice)) / newQty;
+
+        holdings[currentCoin] = newQty;
+        avgPrices[currentCoin] = newAvg;
         
         await saveUserData();
-        await addTradeToDB(currentCoin, "BUY", currentPrice);
+        await addTradeToDB(currentCoin, "BUY", qty, currentPrice);
       } else {
-        alert("Not enough balance!");
+        alert("Not enough balance for this trade!");
       }
     });
 
     document.getElementById("sellBtn").addEventListener("click", async function () {
+      let qty = parseFloat(qtyInput.value);
+      if (isNaN(qty) || qty <= 0) return alert("Enter a valid quantity!");
       if (currentPrice === 0) return alert("Wait for price to load!");
       
-      // Check karo ki tumhare paas coin hai ya nahi
-      if (holdings[currentCoin] && holdings[currentCoin] >= 1) {
-        balance += currentPrice;
+      if (holdings[currentCoin] && holdings[currentCoin] >= qty) {
+        balance += (qty * currentPrice);
         
-        holdings[currentCoin] -= 1; // 1 coin becha
-        
+        holdings[currentCoin] -= qty;
+        if(holdings[currentCoin] < 0.00001) { holdings[currentCoin] = 0; }
+
         await saveUserData();
-        await addTradeToDB(currentCoin, "SELL", currentPrice);
+        await addTradeToDB(currentCoin, "SELL", qty, currentPrice);
       } else {
-        alert("Tumhare paas ye coin nahi hai bechne ke liye!");
+        alert("You don't have enough of this coin to sell!");
       }
     });
 
@@ -301,13 +338,11 @@
       window.location.href = "login.html";
     });
 
-    // 7. Initial Load
     checkUser();
     fetchPrice();
     loadChart();
     setInterval(fetchPrice, 5000);
-    setInterval(calculatePortfolioValue, 10000); // Har 10 sec portfolio update hoga
-
+    setInterval(calculatePortfolioValue, 10000);
   </script>
 </body>
 </html>
